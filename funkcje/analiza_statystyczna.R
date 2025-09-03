@@ -4,7 +4,7 @@ test_statystyczny <- function(data, category, shapiro_results, var_results)
   groups <- unique(data[[category]])
   nb_groups <- length(groups)
   
-  test_results <- data.frame( cecha = names(data)[names(data) != "ID" & sapply(data, is.numeric)], P_value = NA, 'Wielkość efektu (zakres ufności)' = NA, check.names = FALSE)
+  test_results <- data.frame( cecha = names(data)[names(data) != "ID" & sapply(data, is.numeric)], P_value = NA, 'Wielkość efektu (Przedział ufności)' = NA, check.names = FALSE)
   cechy <- character(0)
   
   
@@ -138,8 +138,9 @@ test_statystyczny <- function(data, category, shapiro_results, var_results)
         
         cat("Wielkość efektu ----->", effect$effsize, "Przedział ufności ---------> ( ", round(effect$conf.low, 2), "-", round(effect$conf.high, 2), " ) \n \n")
         
+        
         test_results[test_results$cecha == cecha_i, "P_value"] <- test_result$p.value
-        test_results[test_results$cecha == cecha_i, "Wielkość efektu (zakres ufności)"] <- paste0(round(effect$effsize, 2),  "   ( ", effect$conf.low, "-", effect$conf.high, " )")
+        test_results[test_results$cecha == cecha_i, "Wielkość efektu (Przedział ufności)"] <- paste0(round(effect$effsize, 2), " (", round(effect$conf.low, 2), "-", round(effect$conf.high ,2), ")")
         
         cat("----------------------------------------------- \n \n \n")
       }

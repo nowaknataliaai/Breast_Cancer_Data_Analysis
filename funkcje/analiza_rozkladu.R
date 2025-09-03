@@ -32,5 +32,6 @@ analiza_normalnosci <- function(data, category)
     }
   }
   cat("------------------------------------------ \n \n")
+  
   return (shapiro_results) 
 }  

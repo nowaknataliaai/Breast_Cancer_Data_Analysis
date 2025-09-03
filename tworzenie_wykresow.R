@@ -1,4 +1,6 @@
-library(ggplot2)
+library("ggplot2")
+library("tidyr")
+library("ggpubr")
 
 cechy <- names(dane)[names(dane) != "ID" & sapply(dane, is.numeric)]
 
@@ -8,60 +10,40 @@ if (!dir.exists(folder))
   dir.create(folder)
 }
 
-for (cecha in cechy)
-{
+#boxploty z violinplotem
+for (cecha in cechy) {
   p <- ggplot(dane, aes(x = Diagnosis, y =.data[[cecha]], fill = Diagnosis)) + 
                geom_violin(trim = FALSE, alpha = 0.4, color = NA) +
                geom_boxplot(width = 0.2, outlier.shape = NA, alpha = 0.7) +
-               scale_fill_manual(values = c("B" = "#1f77b4" ,"M" = "#ff7f0e")) +
+               scale_fill_manual(values = c("B" = "steelblue" ,"M" = "firebrick")) +
                labs( title = paste("Rozkład wartości:", cecha), x = "Diagnoza", y = cecha, fill = "Grupa")+
                theme_minimal(base_size = 14) +
                theme(plot.title = element_text(hjust = 0.5), legend.position = "top")
-  
   print(p)
-  readline()
-}
+  ggsave(filename = file.path(folder, paste0("wykres_", cecha, ".png")), plot = p, width = 7, height = 5, dpi = 300)
+  readline() }
 
+#Liczebność obserwacji
 g <- ggplot(dane, aes(x = Diagnosis, fill = Diagnosis)) +
-            geom_bar() + scale_fill_manual(values = c("B" = "#1f77b4" ,"M" = "#ff7f0e")) +
-            labs(title = "Liczność obserwacji w grupach", x = "Diagnoza", y = "Liczność") +
+            geom_bar() + scale_fill_manual(values = c("B" = "steelblue" ,"M" = "orange")) +
+            labs(title = "Liczebność obserwacji w grupach", x = "Diagnoza", y = "Liczebność") +
             theme_minimal(base_size = 14) +
             theme(plot.title = element_text(hjust = 0.5))
 
 print(g)
 
-folder <- "wykresy_barplot"
-if (!dir.exists(folder)) dir.create(folder)
 
-for (cecha in cechy) 
-{
-  p <- dane %>%
-    group_by(Diagnosis) %>%
-    summarise(srednia = mean(.data[[cecha]], na.rm = TRUE)) %>%
-    ggplot(aes(x = Diagnosis, y = srednia, fill = Diagnosis)) +
-    geom_col(position = "dodge", alpha = 0.8) +
-    scale_fill_manual(values = c("B" = "#1f77b4", "M" = "#ff7f0e")) +
-    labs(
-      title = paste("Średnia wartość:", cecha),
-      x = "Diagnoza",
-      y = paste("Średnia", cecha)
-    ) +
+#Wykresy krzywej Gaussa dla wszystkich cech - na jednym wykresie obie grupy M i B
+
+for (cecha in cechy) {
+  wykres <- dane %>% ggplot(aes(x = get(cecha),  fill = Diagnosis))  + 
+    geom_density(alpha = 0.3) +
+    labs(x = "Wartość cechy", y = "Gęstość", color = "Grupa") + 
+    ggtitle(paste("Rozkład wartości dla cechy ", cecha)) + 
+    theme( plot.title = element_text(hjust = 0.5, face = "bold"), legend.position = "top") + 
     theme_minimal(base_size = 14) +
-    theme(plot.title = element_text(hjust = 0.5),
-          legend.position = "top")
+    scale_fill_manual(values = c("M" = "firebrick", "B" = "steelblue"))
   
-  ggsave(file.path(folder, paste0("barplot_", cecha, ".png")),
-         plot = p, width = 7, height = 5, dpi = 300)
-}
+  print(wykres)
+  readline()}
 
-library(corrplot)
-
-
-
-
-
-
-pdf <- file.path(folder, "Wszystkie_wykresy.pdf")
-pdf(pdf, width = 7, height = 5)
-
-dev.off()
