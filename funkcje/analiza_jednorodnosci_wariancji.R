@@ -1,6 +1,5 @@
 
-analiza_wariancji <- function(data, category, shapiro_results)
-{
+analiza_wariancji <- function(data, category, shapiro_results) {
   cat("\n------------ANALIZA WARIANCJI--------------- \n \n")
   var_results <- data.frame( cecha = names(data)[names(data) != "ID" & sapply(data, is.numeric)], wariancja = NA)
   cechy <- character(0)

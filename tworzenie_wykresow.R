@@ -5,10 +5,8 @@ library("ggpubr")
 cechy <- names(dane)[names(dane) != "ID" & sapply(dane, is.numeric)]
 
 folder <- "Wykresy"
-if (!dir.exists(folder))
-{
-  dir.create(folder)
-}
+if (!dir.exists(folder)) {
+  dir.create(folder) }
 
 #boxploty z violinplotem
 for (cecha in cechy) {
