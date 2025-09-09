@@ -1,5 +1,5 @@
 
-stworz_tabele_zmienne_ciagle <- function(data, category, groups, features,shapiro_results, test_results) {
+stworz_tabele_zmienne_ciagle <- function(data, category, groups, features, shapiro_results, test_results) {
   stats_results <- policz_statystyke(data, category, groups, features)
   shapiro_results <- shapiro_results[, !names(shapiro_results) %in% c("Wariancja")]
   

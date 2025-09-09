@@ -6,7 +6,7 @@ library("rstatix")
 library("coin")
 library("openxlsx")
 
-setwd("C:/Users/natalia.nowak/Desktop/Breast_Cancer_Data_Analysis")
+setwd("C:/Users/natalia.nowak/Desktop/nowy_folder/Breast_Cancer_Data_Analysis")
 
 dane <- read_xlsx("Breast_Cancer_Wisconsin_Diagnostic_dataset.xlsx")
 

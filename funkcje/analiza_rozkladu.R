@@ -20,19 +20,16 @@ analiza_normalnosci <- function(data, category, groups, features) {
       }
       shapiro_results[shapiro_results$cecha == column, i] <- shapiro_result$p.value 
     }
-    if (all(shapiro_results[shapiro_results$cecha == column, -1] > 0.05)) {
-      var_result <- leveneTest(data[[column]] ~ data[[category]], data=data)
-      cat("P-value testu jednorodności wariancji wynosi", var_result$`Pr(>F)`[1], "\n")
-      
-      if (var_result$`Pr(>F)`[1] > 0.05) {
-        cat("Wariancje są homogeniczne. \n \n")
-      } else {
-        cat("Wariancje są heterogeniczne. \n \n")
-      }
-      shapiro_results[shapiro_results$cecha == column, "Wariancja"] <- var_result$`Pr(>F)`[1]
+    vals <- as.numeric(as.matrix(shapiro_results[shapiro_results$cecha == column, groups]))
+    if (all(vals<0.05) && !any(is.na(vals))) {
+      shapiro_results[shapiro_results$cecha == column, "Wariancja"]  <- analiza_wariancji(data, column, category)
     }
   }
-  if (all(is.na(shapiro_results$Wariancja))) { cat("Nie przeprowadzono testu jednorodności wariancji, ponieważ żadna cecha nie miała rozkładu normalnego dla wszystkich grup. \n \n") }
-  cat("------------------------------------------ \n \n")
-  return (shapiro_results) 
-}  
+  if (all(is.na(shapiro_results[["Wariancja"]]))) {
+    cat("-------------------------------------------- \n \n")
+    cat("Nie przeprowadzono testu jednorodności wariancji, ponieważ żadna cecha nie miała rozkładu normalnego dla wszystkich grup. \n \n")
+    cat("-------------------------------------------- \n \n")
+  } 
+  return (shapiro_results)
+}
+
